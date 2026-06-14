@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>审核日程安排 · 06/14</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","微软雅黑",sans-serif;background:#f0f2f5;color:#222;padding:20px;max-width:900px;margin:0 auto}
+h1{text-align:center;color:#1565c0;font-size:24px;margin-bottom:2px;padding-top:8px}
+.subtitle{text-align:center;color:#999;font-size:12px;margin-bottom:16px}
+.summary{background:linear-gradient(135deg,#1a237e,#1565c0);color:#fff;border-radius:12px;padding:14px 20px;margin-bottom:16px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px}
+.s-item{text-align:center} .s-num{font-size:32px;font-weight:800;line-height:1.1} .s-label{font-size:11px;opacity:.85}
+.changes-banner{background:#fff3e0;border:1px solid #ffcc80;border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.changes-banner .icon{font-size:18px}
+.changes-banner .new-badge{background:#c8e6c9;color:#2e7d32;font-size:11px;padding:2px 8px;border-radius:8px;font-weight:600;margin:0 3px}
+.changes-banner .del-badge{background:#ffcdd2;color:#c62828;font-size:11px;padding:2px 8px;border-radius:8px;font-weight:600;margin:0 3px}
+.changes-banner .mod-badge{background:#fff9c4;color:#f57f17;font-size:11px;padding:2px 8px;border-radius:8px;font-weight:600;margin:0 3px}
+.changes-banner .no-change{color:#999;font-size:13px}
+.date-divider{display:flex;align-items:center;margin:18px 0 10px;gap:10px}
+.date-divider::after{content:'';flex:1;height:1px;background:#ddd}
+.divider-text{font-size:13px;font-weight:700;color:#1565c0;white-space:nowrap;background:#e3f2fd;padding:3px 12px;border-radius:12px}
+.divider-text.today{background:#c62828;color:#fff}
+.divider-text.weekend{background:#fff3e0;color:#e65100}
+.card{background:#fff;border-radius:10px;padding:14px 18px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.04);border-left:4px solid #1565c0;transition:transform .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.card.today{border-left-color:#c62828;background:#fff5f5}
+.card.tomorrow{border-left-color:#f57c20}
+.card.this-week{border-left-color:#2e7d32}
+.card.new-task{border-left-color:#4caf50;background:#f1f8e9}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+.card-time{font-size:12px;color:#666;font-weight:600}
+.type-tag{font-size:10px;padding:1px 7px;border-radius:8px;font-weight:600;margin-left:4px}
+.type-tag.lead{background:#c8e6c9;color:#2e7d32}
+.type-tag.member{background:#fff3e0;color:#e65100}
+.type-tag.new{background:#a5d6a7;color:#1b5e20}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.info-row{display:flex;align-items:flex-start;gap:4px;font-size:13px}
+.lbl{color:#aaa;min-width:50px;flex-shrink:0;font-size:11px}
+.val{color:#333;line-height:1.4;word-break:break-all}
+.full{grid-column:1/-1}
+.contract{font-size:10px;color:#999;font-family:monospace;margin-top:2px}
+.empty{text-align:center;padding:80px 20px;color:#ccc} .empty h2{margin-bottom:8px;font-size:18px}
+.footer{text-align:center;color:#ccc;font-size:10px;margin-top:20px;padding:12px 0;border-top:1px solid #eee}
+.cert-list{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.cert-chip{background:#e8eaf6;color:#283593;font-size:10px;padding:1px 7px;border-radius:6px;font-weight:600}
+.days-badge{display:inline-block;background:#e3f2fd;color:#1565c0;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600;margin-left:6px}
+.year-bar-wrap{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.year-bar-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.year-bar-title strong{font-size:15px;color:#333}
+.year-bar-nums{font-size:13px;color:#666}
+.year-bar-nums .done{color:#2e7d32;font-weight:700}
+.year-bar-nums .pending{color:#1565c0;font-weight:700}
+.year-bar-nums .limit{color:#999}
+.year-bar-track{height:18px;background:#e8e8e8;border-radius:9px;overflow:hidden;position:relative}
+.year-bar-fill{height:100%;border-radius:9px;transition:width .5s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.year-bar-fill.safe{background:linear-gradient(90deg,#43a047,#66bb6a)}
+.year-bar-fill.warn{background:linear-gradient(90deg,#f9a825,#fdd835)}
+.year-bar-fill.danger{background:linear-gradient(90deg,#e53935,#ef5350)}
+.year-bar-fill span{color:#fff;font-size:10px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.year-warning{margin-top:8px;font-size:12px;padding:6px 12px;border-radius:8px;font-weight:600}
+.year-warning.red{background:#ffebee;color:#c62828}
+.year-warning.orange{background:#fff3e0;color:#e65100}
+.year-warning.yellow{background:#fffde7;color:#f57f17}
+</style></head><body>
+
+<h1>📋 审核日程安排</h1>
+<p class="subtitle">中检江苏认证业务管理系统 · 更新于 2026-06-14 18:07</p>
+
+<div class="year-bar-wrap">
+<div class="year-bar-title">
+  <strong>📊 2026年度审核天数统计</strong>
+  <span class="year-bar-nums">
+    <span class="done">90天已完成</span> + 
+    <span class="pending">26天待执行</span> = 
+    <strong>116天</strong> / <span class="limit">180天上限</span>
+  </span>
+</div>
+<div class="year-bar-track">
+  <div class="year-bar-fill warn" style="width:64.44444444444444%">
+    <span>64%</span>
+  </div>
+</div>
+<div class="year-warning yellow">💡 年度审核天数 116 天（64%），注意合理安排</div>
+</div>
+
+<div class="summary">
+  <div class="s-item"><div class="s-num">15</div><div class="s-label">待执行任务</div></div>
+  <div class="s-item"><div class="s-num">26</div><div class="s-label">待执行审核天</div></div>
+  <div class="s-item"><div class="s-num">2</div><div class="s-label">一周内</div></div>
+</div>
+<div class="changes-banner"><span class="icon">✅</span><span class="no-change">与上次相比无变化</span></div>
+
+<div class="date-divider"><span class="divider-text today">📍 今天 · 06月14日 周日</span></div>
+
+<div class="card today">
+<div class="card-top">
+  <span class="card-time">📅 2026-06-14</span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>苏州威斯东山电子技术有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">应寅君S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">刘勤芳S#；金旗S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场八部（江阴）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">3.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span><span class="cert-chip">ISO14001:2015</span><span class="cert-chip">ISO45001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/Q1E1S1/2025/E086；3200/Q1E1S1/2025/E086-2；3200/Q1E1S1/2025/E086-1</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">📅 06月16日 周二 · 2天后</span></div>
+
+<div class="card this-week">
+<div class="card-top">
+  <span class="card-time">📅 2026-06-16 → 2026-06-17<span class="days-badge">2天</span></span>
+  <span><span class="type-tag lead">组长</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>莹特丽化妆品（苏州）有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">金旗S</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">欧自芳S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">南京3</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">8.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO50001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/EN1/2025/B0240</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">06月23日 周二 · 9天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-06-23 → 2026-06-24<span class="days-badge">2天</span></span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>苏州威斯东山电子技术有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">应寅君S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">许莉芳S#；戴群英S；虞爱华S；金旗S；胡榛S；施卫红S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场八部（江阴）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">14.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span><span class="cert-chip">ISO14001:2015</span><span class="cert-chip">ISO45001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/Q1E1S1/2025/E086-1；3200/Q1E1S1/2025/E086-2</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">06月25日 周四 · 11天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-06-25 → 2026-06-26<span class="days-badge">2天</span></span>
+  <span><span class="type-tag lead">组长</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>南通国盛智能科技集团股份有限公司/江苏大卫精工科技有限公司/切尔西机器人自动化（南通）有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">金旗S</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">沙晓云S#；李朝霞S；姜丽萍S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场十二部（南通）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">16.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO50001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/En0/2026/Z216</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">06月27日 周六 · 13天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-06-27 → 2026-06-28<span class="days-badge">2天</span></span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>江苏东方电缆材料有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">耿念富S</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">李清S；金旗S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场十七部（徐州）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">11.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span><span class="cert-chip">ISO14001:2015</span><span class="cert-chip">ISO45001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/Q1E0S0/2024/J166</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">06月29日 周一 · 15天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-06-29 → 2026-06-30<span class="days-badge">2天</span></span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>南京国电环保科技有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">薛亚鸽S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">金旗S#；陈杰S#；朱鹏S#；谈萍S；杨文S</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">南京2</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">12.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span><span class="cert-chip">ISO14001:2015</span><span class="cert-chip">ISO45001:2018</span><span class="cert-chip">GB/T50430:2017</span></div></div>
+  <div class="info-row full contract">📄 3200/Q2E2S2/2024/F032-1；3200/Q2E2S2/2024/F032-2；3200/Q2E2S2/2024/F032-3</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">07月01日 周三 · 17天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-07-01 → 2026-07-02<span class="days-badge">2天</span></span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>无锡市恒汇电缆有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">何晨阳S</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">金旗S；韩翔S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">南京3</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">12.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO50001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/EN0/2024/G000037</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">07月06日 周一 · 22天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-07-06 → 2026-07-07<span class="days-badge">2天</span></span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>宜兴市宜洲生物科技有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">戴群英S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">金旗S#；卞新伟S</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场十三部（宜兴）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">9.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO14001:2015</span></div></div>
+  <div class="info-row full contract">📄 3200/E0/2026/L157</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">07月08日 周三 · 24天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-07-08 → 2026-07-09<span class="days-badge">2天</span></span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>苏州市兴业化工有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">孙作进S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">金旗S#；索桂峰S</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场一部（苏州）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">6.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span><span class="cert-chip">ISO14001:2015</span></div></div>
+  <div class="info-row full contract">📄 3200/Q1E6/2024/I0108</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">07月21日 周二 · 37天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-07-21</span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>苏州工业园区航港物流有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">刘金明S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">金旗S</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场一部（苏州）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">2.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span><span class="cert-chip">ISO45001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/Q5S3/2025/B0279-1</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">08月05日 周三 · 52天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-08-05</span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>苏州高芯众科半导体有限公司/安徽高芯众科半导体有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">陆俊S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">金旗S#；方顺华S#；姜超S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场一部（苏州）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">8.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span></div></div>
+  <div class="info-row full contract">📄 3200/Q0/2024/I0172</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">08月10日 周一 · 57天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-08-10 → 2026-08-11<span class="days-badge">2天</span></span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>扬州富威尔复合材料有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">孙亚玲S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">陈丽亚S#；金旗S</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场十七部（徐州）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">8.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO50001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/EN0/2024/J147</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">08月12日 周三 · 59天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-08-12</span>
+  <span><span class="type-tag member">组员</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>蓝浦新材料科技（南通）有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">应寅君S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">金旗S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">市场十二部（南通）</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">3.4</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO14001:2015</span></div></div>
+  <div class="info-row full contract">📄 3200/Q0/2024/H132</div>
+</div></div>
+
+<div class="date-divider"><span class="divider-text ">08月17日 周一 · 64天后</span></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-08-17 → 2026-08-18<span class="days-badge">2天</span></span>
+  <span><span class="type-tag lead">组长</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>常州市盐业有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">金旗S</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">欧自芳S#</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">南京1</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO14001:2015</span><span class="cert-chip">ISO45001:2018</span></div></div>
+  <div class="info-row full contract">📄 3200/Q0E0S0/2025/I0054</div>
+</div></div>
+
+<div class="card">
+<div class="card-top">
+  <span class="card-time">📅 2026-08-17 → 2026-08-18<span class="days-badge">2天</span></span>
+  <span><span class="type-tag lead">组长</span></span>
+</div>
+<div class="info-grid">
+  <div class="info-row full"><span class="lbl">🏢</span><span class="val"><strong>常州市盐业有限公司</strong></span></div>
+  <div class="info-row"><span class="lbl">👤 组长</span><span class="val">金旗S#</span></div>
+  <div class="info-row"><span class="lbl">👥 组员</span><span class="val">欧自芳S</span></div>
+  <div class="info-row full"><span class="lbl">📍</span><span class="val" style="font-size:12px;color:#888">南京1</span></div>
+  <div class="info-row"><span class="lbl">⏱ 人日</span><span class="val">6.0</span></div>
+  <div class="info-row full"><div class="cert-list"><span class="cert-chip">ISO9001:2015</span></div></div>
+  <div class="info-row full contract">📄 3200/Q0E0S0/2025/I0054</div>
+</div></div>
+<div class="footer">数据来源 · 中检江苏认证业务管理系统 (iso.ccicjs.com)  |  每日 07:00 自动更新</div>
+</body></html>
